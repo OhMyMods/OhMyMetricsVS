@@ -1,0 +1,109 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin\$(Configuration)\Mods\mod</OutputPath>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="OhMyMetrics.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <VintageStoryPath>$([MSBuild]::ValueOrDefault('$(VINTAGE_STORY)', '$(MSBuildProjectDirectory)/../.vintagestory'))</VintageStoryPath>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(VintageStoryPath)/VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VintagestoryLib">
+      <HintPath>$(VintageStoryPath)/VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VSEssentials">
+      <HintPath>$(VintageStoryPath)/Mods/VSEssentials.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="modinfo.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="modicon.png" Condition="Exists('modicon.png')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OhMyMetrics.Core\OhMyMetrics.Core.csproj" />
+  </ItemGroup>
+
+  <Target Name="PackageMod" DependsOnTargets="Build">
+    <PropertyGroup>
+      <ModInfoText>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/modinfo.json'))</ModInfoText>
+      <ModId>$([System.Text.RegularExpressions.Regex]::Match($(ModInfoText), '(?&lt;="modid"\s*:\s*")[^"]+').Value)</ModId>
+      <ModVersion>$([System.Text.RegularExpressions.Regex]::Match($(ModInfoText), '(?&lt;="version"\s*:\s*")[^"]+').Value)</ModVersion>
+      <PackageDirectory>$(MSBuildProjectDirectory)/bin/$(Configuration)/Package/</PackageDirectory>
+      <PackageFile>$(MSBuildProjectDirectory)/bin/$(Configuration)/$(ModId)_$(ModVersion).zip</PackageFile>
+    </PropertyGroup>
+    <Error
+      Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch('$(ModVersion)', '^\d+\.\d+\.\d+(-(dev|pre|rc)\.\d+)?$'))"
+      Text="The version '$(ModVersion)' in modinfo.json must have the form n.n.n with an optional -dev.n, -pre.n or -rc.n suffix."
+    />
+    <ItemGroup>
+      <MergedAssembly Include="$(TargetDir)*.dll" Exclude="$(TargetPath)" />
+      <MergeLibraryDirectory Include="@(ReferencePath->'%(RootDir)%(Directory)'->Distinct())" />
+      <MergedPackageDirectory
+        Include="$(NuGetPackageRoot)$([System.String]::Copy('%(ReferenceCopyLocalPaths.NuGetPackageId)').ToLowerInvariant())/%(ReferenceCopyLocalPaths.NuGetPackageVersion)"
+        Condition="'%(ReferenceCopyLocalPaths.NuGetPackageId)' != '' and '%(ReferenceCopyLocalPaths.Extension)' == '.dll'"
+      />
+      <PackageContent Include="$(MSBuildProjectDirectory)/modinfo.json" />
+      <PackageContent Include="$(MSBuildProjectDirectory)/../LICENSE" />
+      <PackageContent
+        Include="$(MSBuildProjectDirectory)/modicon.png"
+        Condition="Exists('$(MSBuildProjectDirectory)/modicon.png')"
+      />
+    </ItemGroup>
+    <RemoveDir Directories="$(PackageDirectory)" />
+    <MakeDir Directories="$(PackageDirectory)" />
+    <Exec
+      Command="&quot;$(DOTNET_HOST_PATH)&quot; tool restore"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+      StandardOutputImportance="low"
+    />
+    <Exec
+      Command="&quot;$(DOTNET_HOST_PATH)&quot; tool run ilrepack /internalize /out:&quot;$(PackageDirectory)$(TargetFileName)&quot; &quot;$(TargetPath)&quot; @(MergedAssembly->'&quot;%(FullPath)&quot;', ' ') @(MergeLibraryDirectory->'/lib:&quot;%(Identity).&quot;', ' ')"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+      StandardOutputImportance="low"
+      IgnoreStandardErrorWarningFormat="true"
+    />
+    <Exec
+      Command="&quot;$(DOTNET_HOST_PATH)&quot; run --file &quot;$(MSBuildProjectDirectory)/../packaging/ThirdPartyNotices.cs&quot; -- &quot;$(PackageDirectory)THIRD-PARTY-NOTICES.txt&quot; &quot;$(MSBuildProjectDirectory)/../packaging/licenses&quot; @(MergedPackageDirectory->'&quot;%(Identity)&quot;', ' ')"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+    />
+    <Copy SourceFiles="@(PackageContent)" DestinationFolder="$(PackageDirectory)" />
+    <ZipDirectory
+      SourceDirectory="$(PackageDirectory)"
+      DestinationFile="$(PackageFile)"
+      Overwrite="true"
+    />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(PackageFile)" />
+  </Target>
+</Project>

@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/OhMyMetrics.Core.Tests/OhMyMetrics.Core.Tests.csproj" />
+    <Project Path="tests/OhMyMetrics.IntegrationTests/OhMyMetrics.IntegrationTests.csproj" />
+    <Project Path="tests/OhMyMetrics.Tests/OhMyMetrics.Tests.csproj" />
+  </Folder>
+  <Project Path="OhMyMetrics.Core/OhMyMetrics.Core.csproj" />
+  <Project Path="OhMyMetrics/OhMyMetrics.csproj" />
+</Solution>

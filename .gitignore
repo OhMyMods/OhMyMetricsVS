@@ -1,0 +1,25 @@
+# JetBrains
+.idea/
+*.sln.DotSettings.user
+
+# VSCode
+.vscode/
+
+# Visual Studio
+.vs/
+
+# MacOS
+.DS_Store
+
+.direnv/
+
+# Build artifacts
+bin/
+obj/
+
+# Nix dev-shell symlinks to server and SDK
+.vintagestory
+.dotnet
+
+# Dev server
+.run/

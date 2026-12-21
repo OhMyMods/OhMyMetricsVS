@@ -1,0 +1,61 @@
+name: Set up Vintage Story
+description: Downloads a Vintage Story dedicated server release for Linux, verifies it and exposes its folder as VINTAGE_STORY.
+
+inputs:
+  version:
+    description: Stable game version, for example 1.22.0, or latest for the newest stable version.
+    required: true
+
+outputs:
+  path:
+    description: Folder that holds the game files.
+    value: ${{ steps.locate.outputs.path }}
+  version:
+    description: Game version that was set up.
+    value: ${{ steps.locate.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: locate
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        if [[ "$VERSION" == "latest" ]]; then
+          VERSION=$(curl -fsSL --retry 3 https://api.vintagestory.at/lateststable.txt | tr -d '[:space:]')
+        fi
+        if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+          echo "::error::'$VERSION' is not a stable game version of the form n.n.n"
+          exit 1
+        fi
+        path="$HOME/.cache/vintagestory/$VERSION"
+        echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        echo "path=$path" >> "$GITHUB_OUTPUT"
+        echo "VINTAGE_STORY=$path" >> "$GITHUB_ENV"
+
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.locate.outputs.path }}
+        key: vintagestory-server-linux-x64-${{ steps.locate.outputs.version }}
+
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        VERSION: ${{ steps.locate.outputs.version }}
+        DESTINATION: ${{ steps.locate.outputs.path }}
+      run: |
+        set -euo pipefail
+        release=$(curl -fsSL https://api.vintagestory.at/stable.json | jq -c --arg version "$VERSION" '.[$version].linuxserver // empty')
+        if [[ -z "$release" ]]; then
+          echo "::error::Vintage Story $VERSION has no Linux server download in stable.json"
+          exit 1
+        fi
+        archive="$RUNNER_TEMP/$(jq -r '.filename' <<< "$release")"
+        curl -fsSL -o "$archive" "$(jq -r '.urls.cdn' <<< "$release")"
+        echo "$(jq -r '.md5' <<< "$release")  $archive" | md5sum --check --quiet
+        mkdir -p "$DESTINATION"
+        tar -xzf "$archive" -C "$DESTINATION"
+        rm "$archive"

@@ -1,0 +1,205 @@
+name: Checks
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit, tag or branch to check. The default is the commit that started the run.
+        type: string
+        default: ''
+    outputs:
+      bundle:
+        description: File name of the mod zip, which is also the name of the artifact that holds it.
+        value: ${{ jobs.build.outputs.bundle }}
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      bundle: ${{ steps.bundle.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Package
+        run: dotnet build OhMyMetrics --configuration Release --no-restore --target:PackageMod
+
+      - name: Verify bundle contents
+        id: bundle
+        run: |
+          shopt -s nullglob
+          bundles=(OhMyMetrics/bin/Release/*.zip)
+          if [[ ${#bundles[@]} -ne 1 ]]; then
+            echo "::error::Expected exactly one bundle, found ${#bundles[@]}"
+            exit 1
+          fi
+          bundle="${bundles[0]}"
+          expected=$'LICENSE\nOhMyMetrics.dll\nOhMyMetrics.pdb\nTHIRD-PARTY-NOTICES.txt\nmodinfo.json'
+          actual=$(unzip -Z1 "$bundle" | LC_ALL=C sort)
+          {
+            echo "### $(basename "$bundle")"
+            echo
+            echo '```'
+            unzip -l "$bundle"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::The bundle must contain exactly: ${expected//$'\n'/, }. It contains: ${actual//$'\n'/, }"
+            exit 1
+          fi
+          echo "path=$bundle" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$bundle")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload bundle
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.bundle.outputs.path }}
+          archive: false
+          if-no-files-found: error
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Test
+        run: >
+          dotnet test
+          --configuration Release
+          --no-restore
+          --logger "GitHubActions;summary-include-passed=false"
+          --
+          RunConfiguration.CollectSourceInformation=true
+
+  integration-tests:
+    name: Integration tests (${{ matrix.name }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: oldest supported
+            game-version: 1.22.0
+            logs: oldest-supported
+          - name: newest stable
+            game-version: latest
+            logs: newest-stable
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - id: setup
+        uses: ./.github/actions/setup-build
+        with:
+          game-version: ${{ matrix.game-version }}
+
+      - name: Download bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.build.outputs.bundle }}
+          path: ${{ runner.temp }}/bundle
+          skip-decompress: true
+
+      - name: Locate bundle
+        env:
+          GAME_VERSION: ${{ steps.setup.outputs.game-version }}
+        run: |
+          shopt -s nullglob globstar
+          bundles=("$RUNNER_TEMP"/bundle/**/*.zip)
+          if [[ ${#bundles[@]} -ne 1 ]] || ! unzip -Z1 "${bundles[0]}" | grep -qx modinfo.json; then
+            echo "::error::Expected the mod zip from the Build job, found: $(find "$RUNNER_TEMP/bundle" -type f | tr '\n' ' ')"
+            exit 1
+          fi
+          echo "OHMYMETRICS_BUNDLE=${bundles[0]}" >> "$GITHUB_ENV"
+          echo "Vintage Story $GAME_VERSION, $(basename "${bundles[0]}")" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Test
+        env:
+          OHMYMETRICS_KEEP_SERVER_DATA: true
+          TMPDIR: ${{ runner.temp }}
+        run: >
+          dotnet test tests/OhMyMetrics.IntegrationTests
+          --configuration Release
+          --no-restore
+          --property:IntegrationTests=true
+          --logger "GitHubActions;summary-include-passed=false"
+          --
+          RunConfiguration.CollectSourceInformation=true
+
+      - name: Upload server logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-test-logs-${{ matrix.logs }}
+          path: ${{ runner.temp }}/ohmymetrics-*/Logs
+          retention-days: 7
+          if-no-files-found: ignore
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v6
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      - name: Check formatting
+        id: check
+        run: dotnet csharpier check .
+
+      - name: Explain the fix
+        if: failure() && steps.check.conclusion == 'failure'
+        run: echo "Run 'dotnet tool restore' and 'dotnet csharpier format .', then commit the result." >> "$GITHUB_STEP_SUMMARY"
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: ./.github/actions/setup-build
+
+      - name: Analyze
+        run: dotnet build --configuration Release --no-restore --no-incremental --warnaserror

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Server": {
+      "commandName": "Executable",
+      "executablePath": "$(NetCoreRoot)dotnet",
+      "commandLineArgs": "\"$(VintageStoryPath)/VintagestoryServer.dll\" --tracelog --dataPath \"$(ProjectDir)../.run\" --addModPath \"$(ProjectDir)bin/$(Configuration)/Mods\"",
+      "workingDirectory": "$(ProjectDir)"
+    }
+  }
+}

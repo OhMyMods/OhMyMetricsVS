@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release pull request
+    if: vars.AUTOMATION_APP_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+  checks:
+    name: Checks
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/checks.yml
+    with:
+      ref: ${{ needs.release-please.outputs.sha }}
+
+  publish:
+    name: Publish release
+    needs: [release-please, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.release-please.outputs.tag_name }}
+      BUNDLE: ${{ needs.checks.outputs.bundle }}
+    steps:
+      - name: Download bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.checks.outputs.bundle }}
+          path: release
+          skip-decompress: true
+
+      - name: Attach bundle and checksum
+        run: |
+          shopt -s nullglob globstar
+          bundles=(release/**/*.zip)
+          if [[ ${#bundles[@]} -ne 1 || "$(basename "${bundles[0]}")" != "$BUNDLE" ]]; then
+            echo "::error::Expected $BUNDLE from the Build job, found: $(find release -type f | tr '\n' ' ')"
+            exit 1
+          fi
+          if [[ "$BUNDLE" != *"_${TAG#v}.zip" ]]; then
+            echo "::error::$BUNDLE does not carry the version of the tag $TAG"
+            exit 1
+          fi
+          cd "$(dirname "${bundles[0]}")"
+          sha256sum "$BUNDLE" > "$BUNDLE.sha256"
+          gh release upload "$TAG" "$BUNDLE" "$BUNDLE.sha256" --clobber
+
+      - name: Publish
+        run: gh release edit "$TAG" --draft=false
+
+      - name: Summarize
+        run: |
+          {
+            echo "### Released $TAG"
+            echo
+            gh release view "$TAG" --json url --jq .url
+            echo
+            echo "Next: upload $BUNDLE to the Mod DB and select the game versions it supports."
+          } >> "$GITHUB_STEP_SUMMARY"

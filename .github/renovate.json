@@ -1,0 +1,32 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", "group:allNonMajor"],
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "prHourlyLimit": 0,
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["at any time"]
+  },
+  "packageRules": [
+    {
+      "description": "From 1.21.0 on the OpenTelemetry packages need System.Diagnostics.DiagnosticSource 11. The game runs on .NET 10, so the mod would carry a private copy of it and stop seeing the metrics of other libraries and mods.",
+      "matchPackageNames": ["/^OpenTelemetry(\\.|$)/"],
+      "allowedVersions": "/^1\\.20\\./"
+    },
+    {
+      "description": "The game supplies Newtonsoft.Json 13 at runtime.",
+      "matchPackageNames": ["Newtonsoft.Json"],
+      "allowedVersions": "/^13\\./"
+    },
+    {
+      "description": "global.json names the oldest SDK that may build the solution. The SDK in use comes from flake.lock locally and from setup-dotnet in CI.",
+      "matchDepNames": ["dotnet-sdk"],
+      "enabled": false
+    }
+  ]
+}

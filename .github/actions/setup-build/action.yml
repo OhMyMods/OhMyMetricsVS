@@ -1,0 +1,31 @@
+name: Set up build
+description: Installs the .NET SDK, fetches the game files and restores the solution from its lock files.
+
+inputs:
+  game-version:
+    description: Game version to build against, or latest for the newest stable version. The default is the earliest version the mod supports.
+    default: 1.22.0
+
+outputs:
+  game-version:
+    description: Game version that was fetched.
+    value: ${{ steps.game.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install .NET SDK
+      uses: actions/setup-dotnet@v6
+      with:
+        cache: true
+        cache-dependency-path: '**/packages.lock.json'
+
+    - name: Fetch Vintage Story
+      id: game
+      uses: ./.github/actions/setup-vintagestory
+      with:
+        version: ${{ inputs.game-version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: dotnet restore --locked-mode
