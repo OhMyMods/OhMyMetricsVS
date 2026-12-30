@@ -1,4 +1,5 @@
 #:package Svg.Skia
+#:package SkiaSharp
 #:package SkiaSharp.NativeAssets.Linux.NoDependencies
 
 using SkiaSharp;
