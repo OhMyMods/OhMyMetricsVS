@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/OhMyMods/OhMyMetricsVS/compare/v0.1.0...v0.1.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* add project logo and icon ([#4](https://github.com/OhMyMods/OhMyMetricsVS/issues/4)) ([a8584c4](https://github.com/OhMyMods/OhMyMetricsVS/commit/a8584c4d6f03009feab47718a3873fec9bafe2ee))
+
 ## 0.1.0 (2026-12-30)
 
 
