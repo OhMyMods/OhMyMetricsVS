@@ -94,3 +94,14 @@ jobs:
             echo
             echo "Next: upload $BUNDLE to the Mod DB and select the game versions it supports."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  docs:
+    name: Publish docs
+    needs: [release-please, publish]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
+    with:
+      ref: ${{ needs.release-please.outputs.sha }}

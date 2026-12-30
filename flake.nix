@@ -23,8 +23,9 @@
         vs-server = if isMac then "${vs-osx}" else "${vs-linux}";
       in {
         devShells.default = pkgs.mkShell {
-          packages = [ dotnet ];
+          packages = [ dotnet pkgs.nodejs_24 ];
           DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+          ASTRO_TELEMETRY_DISABLED = "1";
           VINTAGE_STORY = "${vs-server}";
           
           shellHook = ''

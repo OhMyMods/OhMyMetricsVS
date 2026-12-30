@@ -23,3 +23,8 @@ obj/
 
 # Dev server
 .run/
+
+# Documentation site
+node_modules/
+docs/dist/
+docs/.astro/
