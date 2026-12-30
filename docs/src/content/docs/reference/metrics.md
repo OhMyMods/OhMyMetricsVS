@@ -5,7 +5,7 @@ description: Every metric OhMyMetrics exports, with its type, unit, attributes a
 
 OhMyMetrics exports 27 metrics about the server, the world, the players and the network. No metric contains player names, player IDs or IP addresses.
 
-The [`Metrics`](../settings/#metrics) setting decides which of them are exported.
+The [`Metrics`](../settings/#metrics) setting decides which of them are exported. [Choosing what to export](../../guides/choosing-metrics/) shows how to use it.
 
 ## Reading this page
 
@@ -162,7 +162,7 @@ Entities the server has loaded, players excluded.
 | --- | --- |
 | `vintagestory.domain` | Mod the entity comes from, `game` for the base game. |
 | `vintagestory.entity.kind` | `creature`, `item`, `projectile`, `falling_block`, `other` |
-| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntityCount`](../settings/#detailedmonitoring). |
+| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntityCount`](../../guides/choosing-metrics/#detailed-monitoring). |
 
 #### `vintagestory.world.entity.spawned`
 
@@ -177,7 +177,7 @@ Entities that were created or loaded with their chunk, players excluded.
 | `vintagestory.domain` | Mod the entity comes from, `game` for the base game. |
 | `vintagestory.entity.kind` | `creature`, `item`, `projectile`, `falling_block`, `other` |
 | `vintagestory.spawn.reason` | `created`, `loaded` |
-| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntitySpawned`](../settings/#detailedmonitoring). |
+| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntitySpawned`](../../guides/choosing-metrics/#detailed-monitoring). |
 
 #### `vintagestory.world.entity.despawned`
 
@@ -192,7 +192,7 @@ Entities that died, were removed or were unloaded with their chunk, players excl
 | `vintagestory.domain` | Mod the entity comes from, `game` for the base game. |
 | `vintagestory.entity.kind` | `creature`, `item`, `projectile`, `falling_block`, `other` |
 | `vintagestory.despawn.reason` | `death`, `combusted`, `out_of_range`, `picked_up`, `unload`, `disconnect`, `expire`, `removed`, `unknown` |
-| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntityDespawned`](../settings/#detailedmonitoring). |
+| `vintagestory.entity.code` | Entity code, for example `game:chicken-hen`. Only with [`DetailedMonitoring.EntityDespawned`](../../guides/choosing-metrics/#detailed-monitoring). |
 
 #### `vintagestory.world.block_entity.count`
 
@@ -205,7 +205,7 @@ Block entities in the chunks the server has loaded.
 | Attribute | Values |
 | --- | --- |
 | `vintagestory.domain` | Mod the block comes from, `game` for the base game. |
-| `vintagestory.block.code` | Block code, for example `game:microblock`. Only with [`DetailedMonitoring.BlockEntityCount`](../settings/#detailedmonitoring). |
+| `vintagestory.block.code` | Block code, for example `game:microblock`. Only with [`DetailedMonitoring.BlockEntityCount`](../../guides/choosing-metrics/#detailed-monitoring). |
 
 #### `vintagestory.world.block.changes`
 

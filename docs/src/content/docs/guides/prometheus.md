@@ -2,7 +2,7 @@
 title: Prometheus
 description: Scrape OhMyMetrics with Prometheus, on the same machine or over the network.
 sidebar:
-  order: 2
+  order: 3
 ---
 
 The Prometheus exporter is on by default. As soon as the mod is installed, the metrics are available at `http://localhost:10300/metrics`.

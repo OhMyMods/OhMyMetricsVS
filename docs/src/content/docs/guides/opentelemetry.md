@@ -2,7 +2,7 @@
 title: OpenTelemetry
 description: Push OhMyMetrics metrics to an OpenTelemetry collector or a hosted backend over OTLP.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 The OpenTelemetry exporter pushes the metrics over OTLP, to a collector or directly to a backend that accepts OTLP. It is off by default and can run next to the Prometheus exporter.

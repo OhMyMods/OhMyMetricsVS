@@ -36,19 +36,13 @@ If the request fails, look for messages from `ohmymetrics` in the server log. Th
 
 ## Change the settings
 
-On its first start the mod writes all settings with their defaults to `ModConfig/ohmymetrics.json` in the server's data folder. After editing the file, run `/ohmymetrics reload` to apply the change without a restart.
+On its first start the mod writes all settings with their defaults to `ModConfig/ohmymetrics.json` in the server's data folder. After editing the file, run `/ohmymetrics reload` to apply the change without a restart. In a container you can leave the file alone and use environment variables instead.
 
-In a container you can leave the file alone and use environment variables instead:
-
-```sh
-OHMYMETRICS_SERVERINFO_NAME=survival-eu-1
-OHMYMETRICS_PROMETHEUS_PORT=9100
-```
-
-The [settings reference](../../reference/settings/) describes every setting and lists all variables.
+The [Configuration guide](../configuration/) covers both, and the [settings reference](../../reference/settings/) lists every setting.
 
 ## Next steps
 
 - [Prometheus](../prometheus/): collect the metrics with a Prometheus server.
 - [OpenTelemetry](../opentelemetry/): push the metrics to a collector or a hosted backend.
+- [Choosing what to export](../choosing-metrics/): filter the metrics and break entity metrics down by type.
 - [Metrics](../../reference/metrics/): what each metric means.

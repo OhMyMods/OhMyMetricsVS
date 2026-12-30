@@ -83,7 +83,7 @@ The filters decide which metrics are exported. Each entry names a source pattern
 ]
 ```
 
-The [settings reference](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/) describes every setting, lists all [environment variables](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/#environment-variables) and explains how the [filters](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/#metrics) are matched.
+The [Configuration guide](https://ohmymods.github.io/OhMyMetricsVS/guides/configuration/) has more on the settings file and the variables, and [Choosing what to export](https://ohmymods.github.io/OhMyMetricsVS/guides/choosing-metrics/) explains how the filters are matched. The [settings reference](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/) describes every setting and lists all [environment variables](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/#environment-variables).
 
 ## For mod developers
 
@@ -159,7 +159,7 @@ Names are shown as OpenTelemetry sees them. For Prometheus, dots become undersco
 
 </details>
 
-The entity and block entity metrics can also be broken down by entity and block type. This is off by default because it adds many time series, and is switched on under [`DetailedMonitoring`](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/#detailedmonitoring).
+The entity and block entity metrics can also be broken down by entity and block type. This is off by default because it adds many time series, and is switched on under [`DetailedMonitoring`](https://ohmymods.github.io/OhMyMetricsVS/guides/choosing-metrics/#detailed-monitoring).
 
 No metric contains player names, player IDs or IP addresses.
 
@@ -176,8 +176,10 @@ If something is missing or awkward, now is the cheapest time to change it: [open
 The documentation lives at [ohmymods.github.io/OhMyMetricsVS](https://ohmymods.github.io/OhMyMetricsVS/):
 
 - [Getting started](https://ohmymods.github.io/OhMyMetricsVS/guides/getting-started/): install the mod and look at the first metrics.
+- [Configuration](https://ohmymods.github.io/OhMyMetricsVS/guides/configuration/): the settings file, environment variables and how they work together.
 - [Prometheus](https://ohmymods.github.io/OhMyMetricsVS/guides/prometheus/): scrape the server, on the same machine or over the network.
 - [OpenTelemetry](https://ohmymods.github.io/OhMyMetricsVS/guides/opentelemetry/): push the metrics to a collector or a hosted backend.
+- [Choosing what to export](https://ohmymods.github.io/OhMyMetricsVS/guides/choosing-metrics/): filter the metrics and break entity metrics down by type.
 - [Adding metrics to your mod](https://ohmymods.github.io/OhMyMetricsVS/guides/mod-metrics/): for mod developers who want to publish metrics of their own.
 - [Settings](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/): every setting with its default and its environment variables.
 - [Metrics](https://ohmymods.github.io/OhMyMetricsVS/reference/metrics/): the 27 built-in metrics with their type, unit and attributes.

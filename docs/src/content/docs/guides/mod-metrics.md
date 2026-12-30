@@ -2,7 +2,7 @@
 title: Adding metrics to your mod
 description: How a Vintage Story mod publishes its own metrics through .NET, and how to choose the right instrument.
 sidebar:
-  order: 4
+  order: 6
 ---
 
 Your mod can publish metrics of its own, and OhMyMetrics exports them next to the built-in ones. The mod needs no reference to OhMyMetrics and doesn't have to check whether it is installed, because metrics go through `System.Diagnostics.Metrics`, which is part of .NET. While nothing is listening, recording a value costs next to nothing.

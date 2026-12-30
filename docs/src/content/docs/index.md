@@ -8,8 +8,10 @@ OhMyMetrics is a server-side mod for [Vintage Story](https://www.vintagestory.at
 Guides:
 
 - [Getting started](guides/getting-started/): install the mod and look at the first metrics.
+- [Configuration](guides/configuration/): the settings file, environment variables and how they work together.
 - [Prometheus](guides/prometheus/): scrape the server, on the same machine or over the network.
 - [OpenTelemetry](guides/opentelemetry/): push the metrics to a collector or a hosted backend.
+- [Choosing what to export](guides/choosing-metrics/): filter the metrics and break entity metrics down by type.
 - [Adding metrics to your mod](guides/mod-metrics/): for mod developers who want to publish metrics of their own.
 
 Reference:
