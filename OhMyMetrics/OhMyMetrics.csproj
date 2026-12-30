@@ -46,12 +46,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="modicon.png" Condition="Exists('modicon.png')">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\OhMyMetrics.Core\OhMyMetrics.Core.csproj" />
   </ItemGroup>
 
@@ -76,10 +70,6 @@
       />
       <PackageContent Include="$(MSBuildProjectDirectory)/modinfo.json" />
       <PackageContent Include="$(MSBuildProjectDirectory)/../LICENSE" />
-      <PackageContent
-        Include="$(MSBuildProjectDirectory)/modicon.png"
-        Condition="Exists('$(MSBuildProjectDirectory)/modicon.png')"
-      />
     </ItemGroup>
     <RemoveDir Directories="$(PackageDirectory)" />
     <MakeDir Directories="$(PackageDirectory)" />
@@ -96,6 +86,10 @@
     />
     <Exec
       Command="&quot;$(DOTNET_HOST_PATH)&quot; run --file &quot;$(MSBuildProjectDirectory)/../packaging/ThirdPartyNotices.cs&quot; -- &quot;$(PackageDirectory)THIRD-PARTY-NOTICES.txt&quot; &quot;$(MSBuildProjectDirectory)/../packaging/licenses&quot; @(MergedPackageDirectory->'&quot;%(Identity)&quot;', ' ')"
+      WorkingDirectory="$(MSBuildProjectDirectory)"
+    />
+    <Exec
+      Command="&quot;$(DOTNET_HOST_PATH)&quot; run --file &quot;$(MSBuildProjectDirectory)/../packaging/RenderSvg.cs&quot; -- &quot;$(MSBuildProjectDirectory)/../assets/icon.svg&quot; &quot;$(PackageDirectory)modicon.png&quot; 256 256"
       WorkingDirectory="$(MSBuildProjectDirectory)"
     />
     <Copy SourceFiles="@(PackageContent)" DestinationFolder="$(PackageDirectory)" />
