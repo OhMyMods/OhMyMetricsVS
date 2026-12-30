@@ -16,6 +16,10 @@ export default defineConfig({
       ],
       sidebar: [
         {
+          label: 'Guides',
+          items: [{ autogenerate: { directory: 'guides' } }],
+        },
+        {
           label: 'Reference',
           items: [{ autogenerate: { directory: 'reference' } }],
         },
