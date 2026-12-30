@@ -58,7 +58,7 @@ jobs:
             exit 1
           fi
           bundle="${bundles[0]}"
-          expected=$'LICENSE\nOhMyMetrics.dll\nOhMyMetrics.pdb\nTHIRD-PARTY-NOTICES.txt\nmodinfo.json'
+          expected=$'LICENSE\nOhMyMetrics.dll\nOhMyMetrics.pdb\nTHIRD-PARTY-NOTICES.txt\nmodicon.png\nmodinfo.json'
           actual=$(unzip -Z1 "$bundle" | LC_ALL=C sort)
           {
             echo "### $(basename "$bundle")"

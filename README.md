@@ -194,4 +194,6 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 
 Released under the [MIT License](LICENSE). The libraries built into the mod keep their own licenses, listed in `THIRD-PARTY-NOTICES.txt` inside the zip.
 
+The OhMyMetrics name and logo are not covered by the MIT License. If you publish a fork, please give it its own name and logo.
+
 OhMyMetrics is a community project and is not affiliated with Anego Studios.
