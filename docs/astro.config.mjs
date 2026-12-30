@@ -14,6 +14,12 @@ export default defineConfig({
           href: 'https://github.com/OhMyMods/OhMyMetricsVS',
         },
       ],
+      sidebar: [
+        {
+          label: 'Reference',
+          items: [{ autogenerate: { directory: 'reference' } }],
+        },
+      ],
     }),
   ],
 });
