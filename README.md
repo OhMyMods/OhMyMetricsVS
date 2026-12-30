@@ -46,6 +46,8 @@ scrape_configs:
 
 We don't support TLS or authentication for the Prometheus endpoint yet, so it only listens on `localhost` by default. To scrape from another machine, set `Prometheus.Host` to the hostname or IPv4 address your Prometheus uses to reach the server, and keep the port on a private network or behind a reverse proxy.
 
+The [Prometheus guide](https://ohmymods.github.io/OhMyMetricsVS/guides/prometheus/) has more on scraping over the network and example queries. To push the metrics to a collector or a hosted backend instead, see the [OpenTelemetry guide](https://ohmymods.github.io/OhMyMetricsVS/guides/opentelemetry/).
+
 ## Configuration
 
 On its first start the mod writes all settings with their defaults to `ModConfig/ohmymetrics.json`. After a change, `/ohmymetrics reload` applies it without a restart.
@@ -173,9 +175,12 @@ If something is missing or awkward, now is the cheapest time to change it: [open
 
 The documentation lives at [ohmymods.github.io/OhMyMetricsVS](https://ohmymods.github.io/OhMyMetricsVS/):
 
+- [Getting started](https://ohmymods.github.io/OhMyMetricsVS/guides/getting-started/): install the mod and look at the first metrics.
+- [Prometheus](https://ohmymods.github.io/OhMyMetricsVS/guides/prometheus/): scrape the server, on the same machine or over the network.
+- [OpenTelemetry](https://ohmymods.github.io/OhMyMetricsVS/guides/opentelemetry/): push the metrics to a collector or a hosted backend.
+- [Adding metrics to your mod](https://ohmymods.github.io/OhMyMetricsVS/guides/mod-metrics/): for mod developers who want to publish metrics of their own.
 - [Settings](https://ohmymods.github.io/OhMyMetricsVS/reference/settings/): every setting with its default and its environment variables.
 - [Metrics](https://ohmymods.github.io/OhMyMetricsVS/reference/metrics/): the 27 built-in metrics with their type, unit and attributes.
-- [Adding metrics to your mod](https://ohmymods.github.io/OhMyMetricsVS/guides/mod-metrics/): for mod developers who want to publish metrics of their own.
 
 Questions are welcome in the [discussions](https://github.com/OhMyMods/OhMyMetricsVS/discussions).
 
