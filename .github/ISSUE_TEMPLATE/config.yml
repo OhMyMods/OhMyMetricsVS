@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/OhMyMods/OhMyMetricsVS/discussions
+    about: For questions about installing, configuring or using OhMyMetrics, use the Discussions section on GitHub.

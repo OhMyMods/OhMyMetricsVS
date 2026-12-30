@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a new metric, setting or other improvement
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping to shape OhMyMetrics.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to know or do?
+      description: Describe the question about your server that you cannot answer today, or the task that is harder than it should be.
+      placeholder: I want to see how long the server spends on ...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would help?
+      description: The metric, setting or behaviour you have in mind. For a metric, say what it should count or measure and how you would like to break it down.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What have you tried?
+      description: Workarounds or other tools you use today, if any.
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Anything else that helps to understand the request.

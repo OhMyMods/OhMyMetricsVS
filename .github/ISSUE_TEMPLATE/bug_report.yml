@@ -1,0 +1,78 @@
+name: Bug report
+description: Something does not work as it should
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for taking the time to report a problem.
+  - type: input
+    id: mod-version
+    attributes:
+      label: OhMyMetrics version
+      description: The version in the name of the zip.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: game-version
+    attributes:
+      label: Vintage Story version
+      placeholder: 1.22.8
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system of the server
+      options:
+        - Linux
+        - Windows
+        - macOS
+        - I do not know (hosted server)
+    validations:
+      required: true
+  - type: checkboxes
+    id: exporters
+    attributes:
+      label: Exporters in use
+      options:
+        - label: Prometheus
+        - label: OpenTelemetry
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Set ... in ModConfig/ohmymetrics.json
+        2. Run /ohmymetrics reload
+        3. ...
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: The content of `ModConfig/ohmymetrics.json`, and any `OHMYMETRICS_` or `OTEL_` environment variables you set. Remove secrets such as Authorization header.
+      render: json
+  - type: textarea
+    id: log
+    attributes:
+      label: Server log
+      description: The lines that contain `[ohmymetrics]` from `Logs/server-main.log`. Remove secrets.
+      render: text
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods
+      description: Does the problem also happen when OhMyMetrics is the only mod? If not, which other mods are installed?
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Anything else that helps to understand the problem.
