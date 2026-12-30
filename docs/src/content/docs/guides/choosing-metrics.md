@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-With the default settings the mod exports its [built-in metrics](../../reference/metrics/) and those of the .NET runtime. Two settings change that: [`Metrics`](../../reference/settings/#metrics) decides which metrics are exported, and [`DetailedMonitoring`](../../reference/settings/#detailedmonitoring) breaks some of them down further.
+With the default settings the mod exports its [built-in metrics](../../reference/metrics/) and those of the [.NET runtime](../../reference/metrics/#net-runtime). Two settings change that: [`Metrics`](../../reference/settings/#metrics) decides which metrics are exported, and [`DetailedMonitoring`](../../reference/settings/#detailedmonitoring) breaks some of them down further.
 
 ## Sources and filters
 

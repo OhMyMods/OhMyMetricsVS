@@ -5,7 +5,7 @@ description: Every metric OhMyMetrics exports, with its type, unit, attributes a
 
 OhMyMetrics exports 27 metrics about the server, the world, the players and the network. No metric contains player names, player IDs or IP addresses.
 
-The [`Metrics`](../settings/#metrics) setting decides which of them are exported. [Choosing what to export](../../guides/choosing-metrics/) shows how to use it.
+The [`Metrics`](../settings/#metrics) setting decides which of them are exported. [Choosing what to export](../../guides/choosing-metrics/) shows how to use it. With the default settings the metrics of the [.NET runtime](#net-runtime) are exported as well.
 
 ## Reading this page
 
@@ -309,6 +309,21 @@ Bytes the server has sent to and received from clients.
 | --- | --- |
 | `network.io.direction` | `transmit`, `receive` |
 | `network.transport` | `tcp`, `udp` |
+
+## .NET runtime
+
+Source: `System.Runtime`
+
+The .NET runtime that the server runs on publishes metrics about itself, and the default settings export them next to the 27 above. They cover garbage collection, memory, CPU time, the thread pool, the JIT compiler and lock contention. Their names start with `dotnet.`, or `dotnet_` in Prometheus.
+
+| Metric | Description |
+| --- | --- |
+| `dotnet.process.memory.working_set` | Memory the server process uses. |
+| `dotnet.process.cpu.time` | CPU time the server process has used. |
+| `dotnet.gc.collections` | Garbage collections, by generation. |
+| `dotnet.gc.pause.time` | Time the server was paused for garbage collection. |
+
+These are four of them. Microsoft documents the full list under [.NET runtime metrics](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/built-in-metrics-runtime). To export only some of them, or none, see [Choosing what to export](../../guides/choosing-metrics/#export-part-of-a-source).
 
 ## Resource attributes
 
